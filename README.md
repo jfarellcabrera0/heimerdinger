@@ -63,9 +63,13 @@ pip install sentence-transformers chromadb
 # Modelo Ollama
 ollama pull llama3.1:8b
 
-# Opcional: correr MongoDB con Docker
-docker run -d -p 27017:27017 --name mongodb mongo:7
+# MongoDB con Docker Compose (usa docker-compose.yml del repo, puerto 27017)
+docker compose up -d mongodb
 ```
+
+Variables de `.env` (ver `config/.env.example`): `RIOT_API_KEY`, `MONGO_URI` y `REGION`. Opcional: `API_TOKEN` para proteger la API (ver más abajo).
+
+> El endpoint `/coach` y `scripts/ask_coach.py` usan por defecto `qwen2.5:14b` (`ollama pull qwen2.5:14b`); el pipeline y el menú usan `llama3.1:8b`. Puedes elegir otro modelo con `--model`.
 
 ### 3. Uso básico
 
@@ -81,7 +85,15 @@ python scripts/ask_coach.py --question "Analiza mi rendimiento como support" --r
 
 # TUI (interfaz gráfica en terminal)
 python -m tui.app
+
+# API HTTP (FastAPI) en http://localhost:8000
+uvicorn app.main:app --reload
+
+# Frontend web (requiere Node.js y la API corriendo)
+cd frontend && npm install && npm run dev
 ```
+
+El frontend web (React + Vite) apunta por defecto a `http://localhost:8000`; la URL de la API (y el token, si usas `API_TOKEN`) se puede cambiar desde el diálogo de ajustes de la propia UI. Tests y lint del frontend: `npm test` y `npm run lint`.
 
 ---
 
@@ -169,6 +181,7 @@ heimerdinger/
 │   ├── ask_coach.py         # Coach interactivo
 │   ├── pipeline_runner.py   # Pipeline completo
 │   └── ...
+├── frontend/                # Frontend web (React + Vite + TypeScript)
 ├── tui/                     # Frontend TUI (Textual)
 │   ├── app.py               # Entrypoint
 │   ├── screens/             # 5 pantallas
